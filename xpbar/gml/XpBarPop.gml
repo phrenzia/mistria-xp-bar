@@ -26,6 +26,12 @@ function xpbar_pops_step() {
     if (_rt.strip != undefined) { _y = _rt.strip.y + _rt.strip.h + 2; }
     for (var _i = 0; _i < array_length(_l); _i++) {
         var _p = _l[_i];
+        if (_i > 0 && !xpbar_pop_fits(_y + XPBAR_H, _p.w)) {         // no room for a second one: it comes when the first has gone
+            xpbar_pop_free(_p);
+            _p.alpha = 0;
+            _p.y = undefined;
+            continue;
+        }
         if (_p.n != undefined && (_p.hud != _hud || _p.n.box.freed || _p.n.box.marked_for_death)) { _p.n = undefined; }
         if (_p.n == undefined) { _p.hud = _hud; _p.n = xpbar_pop_make(_hud, _p); _p.sig = ""; }
         _p.y ??= _y - 12;
@@ -51,7 +57,16 @@ function xpbar_pops_step() {
 function xpbar_pop_x(_bottom, _width) {
     var _w = ANCHOR.screen_canvas_size.x, _x = floor((_w - _width) / 2), _s = global[$ "__spotter"], _p = _s == undefined ? undefined : _s[$ "panel"];
     if (_p != undefined && _bottom > 70) { _x = max(_x, _p.w + 2); }
-    return max(0, min(_x, _w - 148 - _width));
+    return max(0, min(_x, xpbar_guide_left(_bottom) - _width));
+}
+// Where the guide's panel starts. It's wider when its text is long, and only counts for what reaches down to it.
+function xpbar_guide_left(_bottom) {
+    var _w = ANCHOR.screen_canvas_size.x, _g = global[$ "__mag"], _p = _g == undefined ? undefined : _g[$ "panel"];
+    return _w - (_p != undefined && _bottom > 68 ? max(148, _p.w + 2) : 148);
+}
+function xpbar_pop_fits(_bottom, _width) {
+    var _s = global[$ "__spotter"], _p = _s == undefined ? undefined : _s[$ "panel"];
+    return _bottom <= 72 || xpbar_guide_left(_bottom) - (_p == undefined ? 0 : _p.w + 2) >= _width;
 }
 // Icon, name, level and room for "+999".
 function xpbar_pop_w(_skill) {
