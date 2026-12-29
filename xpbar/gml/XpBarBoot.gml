@@ -1,6 +1,6 @@
 // Mistria XP Bar - boot. Only declarations and registrations run here; the game is still loading.
 
-#macro XPBAR_VERSION "0.1.1"
+#macro XPBAR_VERSION "0.1.2"
 #macro XPBAR_NAME "xpbar"
 // Frames a bar stays after the last XP for that skill.
 #macro XPBAR_STAY 210

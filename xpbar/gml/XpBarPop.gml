@@ -8,11 +8,17 @@
 function xpbar_pop_add(_skill, _from, _gain) {
     var _rt = xpbar_rt(), _l = _rt.pops;
     for (var _i = 0; _i < array_length(_l); _i++) {
-        if (_l[_i].skill == _skill && _l[_i].left > 0) { _l[_i].gain += _gain; _l[_i].left = XPBAR_STAY; return; }
+        if (_l[_i].skill == _skill && _l[_i].left > 0) {
+            _l[_i].gain += _gain;
+            _l[_i].left = XPBAR_STAY;
+            var _w = xpbar_pop_w(_skill, _l[_i].gain);
+            if (_w > _l[_i].w) { _l[_i].w = _w; xpbar_pop_free(_l[_i]); }      // a longer number: make it anew, a bit wider
+            return;
+        }
     }
     // two at a time, one below the levels overlay: the oldest makes room
     while (array_length(_l) >= (xpbar_cfg().show_levels ? 1 : 2)) { xpbar_pop_free(_l[0]); array_delete(_l, 0, 1); }
-    array_push(_l, { skill: _skill, w: xpbar_pop_w(_skill), shown: _from, gain: _gain, left: XPBAR_STAY, alpha: 0, y: undefined, hud: undefined, n: undefined, sig: "" });
+    array_push(_l, { skill: _skill, w: xpbar_pop_w(_skill, _gain), shown: _from, gain: _gain, left: XPBAR_STAY, alpha: 0, y: undefined, hud: undefined, n: undefined, sig: "" });
 }
 function xpbar_pop_free(_p) {
     if (_p.n != undefined && !_p.n.box.freed) { ANCHOR.free_node(_p.n.box); }
@@ -68,10 +74,10 @@ function xpbar_pop_fits(_bottom, _width) {
     var _s = global[$ "__spotter"], _p = _s == undefined ? undefined : _s[$ "panel"];
     return _bottom <= 72 || xpbar_guide_left(_bottom) - (_p == undefined ? 0 : _p.w + 2) >= _width;
 }
-// Icon, name, level and room for "+999".
-function xpbar_pop_w(_skill) {
+// Icon, name, level and room for "+999", or more when you get that much at once.
+function xpbar_pop_w(_skill, _gain) {
     draw_set_font(ANCHOR.get_text_font());
-    return max(XPBAR_W, 15 + sprite_get_width(xpbar_icon(_skill)) + string_width(xpbar_name(_skill)) + sprite_font_width("60", "player_level") + 4 + sprite_font_width("+999", "player_level") + 8);
+    return max(XPBAR_W, 15 + sprite_get_width(xpbar_icon(_skill)) + string_width(xpbar_name(_skill)) + sprite_font_width("60", "player_level") + 4 + sprite_font_width("+" + (_gain < 999.5 ? "999" : string(int64(round(_gain)))), "player_level") + 8);
 }
 function xpbar_pop_make(_hud, _p) {
     static _bars = [spr_ui_journal_skill_progress_bar_green, spr_ui_journal_skill_progress_bar_blue, spr_ui_journal_skill_progress_bar_pink];
